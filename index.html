@@ -1136,85 +1136,95 @@ SCN.initMaterials = function () {
   M.scaleFig  = SCN.mat(0x9aa6b4, {shininess:4});
 };
 
-/* ── 程序貼圖：繡上基路伯的細麻幔子 ───────────────────── */
+/* ── 程序貼圖：繡上基路伯的細麻幔子 ─────────────────────
+   基路伯是示意。經文只說「用巧匠的手工繡上基路伯」，沒有描述長相。
+   畫成站著的人形，一對翅膀往上舉、一對垂下來遮住身體兩側，跟至聖所裡那兩個姿勢一致。
+   用色只有藍、紫、朱紅和細麻：出 26:31 的幔子沒有金線，金線是以弗得才有的（出 28:6）。 */
 SCN.cherubTexture = function (bg, repeatX, repeatY) {
-  var c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  var K = 4, N = 256*K, c = document.createElement('canvas'); c.width = c.height = N;
   var g = c.getContext('2d');
-  g.fillStyle = bg; g.fillRect(0,0,256,256);
-  // 藍紫朱紅三色細線織紋
-  var cols = ['#2f5fa8','#6f3f92','#a8332f'];
-  g.globalAlpha = 0.16;
-  for (var i=0;i<256;i+=8){ g.strokeStyle = cols[(i/8)%3]; g.lineWidth=2; g.beginPath(); g.moveTo(0,i); g.lineTo(256,i); g.stroke(); }
-  g.globalAlpha = 1;
-  /* 基路伯（示意。經文只說「用巧匠的手工繡上基路伯」，沒有描述長相）。
-     畫成站著的人形，一對翅膀往上舉、一對垂下來遮住身體兩側，跟至聖所裡
-     那兩個基路伯的姿勢一致。早期版本兩翼左右平張、中間一個身體，讀起來
-     像徽章，所以改掉。 */
-  function cherub(cx, cy, s, col){
-    g.save(); g.translate(cx,cy); g.scale(s,s);
-    g.lineJoin = 'round'; g.lineCap = 'round';
-    g.fillStyle = col; g.strokeStyle = col;
-
-    /* 一對翅膀。外緣一條長弧收成尖端，內緣做成三段羽毛的鋸齒，
-       這樣才讀得出是羽毛，不會變成兩片對稱的葉子。 */
-    function wing(d, up){
-      g.beginPath();
-      if (up){
-        g.moveTo(d*3,-16);
-        g.bezierCurveTo(d*16,-26, d*27,-37, d*22,-53);
-        g.quadraticCurveTo(d*16,-45, d*13,-40);
-        g.quadraticCurveTo(d*16,-36, d*10,-31);
-        g.quadraticCurveTo(d*13,-27, d*5,-21);
-      } else {
-        g.moveTo(d*3,-12);
-        g.bezierCurveTo(d*17,-2, d*27,12, d*21,31);
-        g.quadraticCurveTo(d*15,22, d*12,18);
-        g.quadraticCurveTo(d*15,14, d*9,9);
-        g.quadraticCurveTo(d*12,4, d*4,-2);
-      }
-      g.closePath(); g.fill();
-    }
-    g.globalAlpha = 0.32; [1,-1].forEach(function(d){ wing(d,false); });
-    g.globalAlpha = 0.5;  [1,-1].forEach(function(d){ wing(d,true); });
-
-    // 羽管：每片翅膀三條，順著翅膀的長邊走
-    g.globalAlpha = 0.42; g.lineWidth = 0.85;
-    [1,-1].forEach(function(d){
-      for (var i=1;i<=3;i++){
-        g.beginPath(); g.moveTo(d*4,-16);
-        g.quadraticCurveTo(d*(11+i*4), -(24+i*4.5), d*(9+i*3), -(30+i*6));
-        g.stroke();
-        g.beginPath(); g.moveTo(d*4,-12);
-        g.quadraticCurveTo(d*(12+i*4), (2+i*4), d*(9+i*3), (8+i*6));
-        g.stroke();
-      }
-    });
-
-    // 站著的人形：脖子、束腰的長袍、露出來的腳
-    g.globalAlpha = 0.8;
-    g.beginPath();
-    g.moveTo(-5,-17); g.lineTo(5,-17);
-    g.lineTo(8,11); g.lineTo(10,33); g.lineTo(-10,33); g.lineTo(-8,11);
-    g.closePath(); g.fill();
-    g.fillRect(-2,-22,4,6);                       // 脖子
-    g.beginPath(); g.arc(0,-25,5.4,0,Math.PI*2); g.fill();   // 頭
-    g.globalAlpha = 0.95; g.lineWidth = 2;
-    g.beginPath(); g.moveTo(-7,-3); g.lineTo(7,-3); g.stroke();   // 腰帶
-    g.globalAlpha = 0.75; g.lineWidth = 2.2;      // 兩隻手往上舉
-    [1,-1].forEach(function(d){
-      g.beginPath(); g.moveTo(d*4,-14);
-      g.quadraticCurveTo(d*10,-10, d*8,-21); g.stroke();
-    });
-    g.lineWidth = 2.4;                            // 腳
-    [-4.5,4.5].forEach(function(x){ g.beginPath(); g.moveTo(x,33); g.lineTo(x,37.5); g.stroke(); });
-    g.restore(); g.globalAlpha = 1;
+  var BLUE = '#2f5fa8', PUR = '#6f3f92', SCA = '#a8332f', LIN = '#f3ecdc', DK = '#2b2440';
+  g.fillStyle = bg; g.fillRect(0,0,N,N);
+  // 細麻的經緯：一深一淺的細線，遠看是布的顆粒
+  for (var i=0;i<N;i+=4){
+    g.globalAlpha = 0.10; g.fillStyle = '#8d8062'; g.fillRect(0,i,N,1); g.fillRect(i,0,1,N);
+    g.globalAlpha = 0.16; g.fillStyle = '#ffffff'; g.fillRect(0,i+2,N,1);
   }
-  cherub(64,72,0.92,'#2f5fa8');  cherub(192,72,0.92,'#6f3f92');
-  cherub(64,200,0.92,'#a8332f'); cherub(192,200,0.92,'#2f5fa8');
+  // 藍紫朱紅三色線，細細織進底布
+  g.globalAlpha = 0.20;
+  for (var j=0;j<N;j+=32){ g.fillStyle = [BLUE,PUR,SCA][(j/32)%3]; g.fillRect(0,j,N,3); }
+  g.globalAlpha = 1;
+
+  function cherub(cx, cy, s, robe, wingA, wingB){
+    var t = document.createElement('canvas'); t.width = t.height = 128*K;
+    var q = t.getContext('2d'); q.translate(64*K, 68*K); q.scale(s*K, s*K); q.lineJoin = q.lineCap = 'round';
+    // 一根羽毛：根部窄、中段寬、尖端收，中間一條羽軸
+    function feather(d, x, y, deg, len, w, col){
+      q.save(); q.translate(d*x, y); q.rotate(d*deg*Math.PI/180);
+      q.beginPath(); q.moveTo(-w*0.3, 0);
+      q.bezierCurveTo(-w, -len*0.35, -w*0.9, -len*0.8, 0, -len);
+      q.bezierCurveTo(w*0.9, -len*0.8, w, -len*0.35, w*0.3, 0); q.closePath();
+      q.fillStyle = col; q.fill(); q.strokeStyle = LIN; q.lineWidth = 0.55; q.stroke();
+      q.globalAlpha = 0.6; q.lineWidth = 0.4; q.beginPath(); q.moveTo(0,-len*0.08); q.lineTo(0,-len*0.86); q.stroke(); q.globalAlpha = 1;
+      q.restore();
+    }
+    [1,-1].forEach(function(d){
+      var k;
+      for (k=0;k<6;k++) feather(d, 5+k*0.5, -8+k*0.9, 164-k*8, 45-k*3.2, 3.1, wingB);   // 垂下的一對：長羽
+      for (k=0;k<4;k++) feather(d, 5+k*0.6, -11+k*0.8, 158-k*11, 21-k*1.5, 2.9, wingA); //   覆羽
+      for (k=0;k<7;k++) feather(d, 4+k*0.7, -17+k*0.7, 10+k*8, 38-k*2.2, 3.1, wingA);   // 上舉的一對：長羽
+      for (k=0;k<4;k++) feather(d, 4+k*0.7, -16+k*0.8, 16+k*13, 18-k*1.2, 2.9, wingB);  //   覆羽
+    });
+    // 長袍：束腰，下擺微開，四道衣褶
+    q.fillStyle = robe; q.strokeStyle = LIN; q.lineWidth = 0.6;
+    q.beginPath(); q.moveTo(-5.5,-18); q.quadraticCurveTo(0,-15.5,5.5,-18); q.lineTo(6.4,-3); q.quadraticCurveTo(8,14,10.5,33);
+    q.quadraticCurveTo(0,35.5,-10.5,33); q.quadraticCurveTo(-8,14,-6.4,-3); q.closePath(); q.fill(); q.stroke();
+    q.globalAlpha = 0.45; [-5.4,-1.8,1.8,5.4].forEach(function(x){ q.beginPath(); q.moveTo(x*0.7,0); q.quadraticCurveTo(x*0.95,16,x*1.35,32.5); q.stroke(); }); q.globalAlpha = 1;
+    q.fillStyle = wingB; q.fillRect(-6.8,-4.6,13.6,3.2); q.fillRect(-9.9,29.4,19.8,1.5);
+    // 腳、手、頭
+    q.strokeStyle = '#b08f6e'; q.lineWidth = 2.4; [-4,4].forEach(function(x){ q.beginPath(); q.moveTo(x,35); q.lineTo(x,38); q.stroke(); });
+    q.strokeStyle = robe; q.lineWidth = 3; [1,-1].forEach(function(d){ q.beginPath(); q.moveTo(d*4.6,-15.5); q.quadraticCurveTo(d*11.5,-10,d*9,-19.5); q.stroke(); });
+    q.fillStyle = '#c9a784'; [1,-1].forEach(function(d){ q.beginPath(); q.arc(d*9,-20.6,1.5,0,7); q.fill(); });
+    q.fillRect(-1.8,-21,3.6,4); q.beginPath(); q.ellipse(0,-25,4.3,5.1,0,0,7); q.fill();
+    q.fillStyle = DK; q.beginPath(); q.ellipse(0,-27.2,4.9,4.2,0,Math.PI,Math.PI*2); q.lineTo(4.6,-23.5); q.lineTo(3.5,-26.4); q.lineTo(-3.5,-26.4); q.lineTo(-4.6,-23.5); q.closePath(); q.fill();
+    // 繡線：只蓋在已經畫好的地方，斜斜一針一針
+    q.setTransform(1,0,0,1,0,0); q.globalCompositeOperation = 'source-atop';
+    for (var u=-128*K; u<128*K; u+=5){
+      q.globalAlpha = 0.20; q.strokeStyle = '#ffffff'; q.lineWidth = 1; q.beginPath(); q.moveTo(u,0); q.lineTo(u+128*K,128*K); q.stroke();
+      q.globalAlpha = 0.16; q.strokeStyle = '#1b1530'; q.beginPath(); q.moveTo(u+2.5,0); q.lineTo(u+2.5+128*K,128*K); q.stroke();
+    }
+    g.globalAlpha = 0.92; g.drawImage(t, (cx-64)*K, (cy-68)*K); g.globalAlpha = 1;
+  }
+  cherub(64,70,1.04,BLUE,PUR,SCA);   cherub(192,70,1.04,PUR,BLUE,SCA);
+  cherub(64,198,1.04,SCA,BLUE,PUR);  cherub(192,198,1.04,BLUE,SCA,PUR);
   var t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
   t.repeat.set(repeatX||1, repeatY||1);
   return t;
+};
+
+/* 以弗得、胸牌、帶子的織料：金線和藍、紫、朱紅色線並捻的細麻（出 28:6、8、15），五樣交織。花樣是示意。 */
+SCN.ephodTexture = function (rx, ry){
+  var N = 256, c = document.createElement('canvas'); c.width = c.height = N;
+  var g = c.getContext('2d'), cols = ['#2f5fa8','#cfa23c','#6f3f92','#cfa23c','#a8332f','#cfa23c','#e9e1cf','#cfa23c'];
+  g.fillStyle = '#cfa23c'; g.fillRect(0,0,N,N);
+  var w = N/16, x, y;
+  for (x=0;x<16;x++) for (y=0;y<16;y++){
+    var over = (x+y)%2 === 0; g.fillStyle = over ? cols[(x)%8] : cols[(y)%8]; g.fillRect(x*w, y*w, w, w);
+    g.globalAlpha = 0.28; g.fillStyle = '#3a2a10';
+    if (over){ g.fillRect(x*w, y*w, 1.5, w); g.fillRect(x*w+w-1.5, y*w, 1.5, w); } else { g.fillRect(x*w, y*w, w, 1.5); g.fillRect(x*w, y*w+w-1.5, w, 1.5); }
+    g.globalAlpha = 0.25; g.fillStyle = '#fff6da'; if (over) g.fillRect(x*w+w*0.4, y*w, 2, w); else g.fillRect(x*w, y*w+w*0.4, w, 2);
+    g.globalAlpha = 1;
+  }
+  var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.repeat.set(rx, ry); return t;
+};
+
+/* 銅網：菱形網目，網目處透空 */
+SCN.netTexture = function (rx, ry){
+  var N = 256, c = document.createElement('canvas'); c.width = c.height = N;
+  var g = c.getContext('2d'); g.strokeStyle = '#ffffff'; g.lineWidth = 9;
+  for (var i=-N;i<=2*N;i+=N/4){ g.beginPath(); g.moveTo(i,0); g.lineTo(i+N,N); g.stroke(); g.beginPath(); g.moveTo(i,N); g.lineTo(i+N,0); g.stroke(); }
+  var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.repeat.set(rx, ry); return t;
 };
 
 SCN.clothTexture = function (base, dark, mode, rx, ry){
@@ -1412,6 +1422,16 @@ SCN.cyl = function (r1,r2,h,mat,seg){
   return new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg||18), mat);
 };
 SCN.plane = function (w,h,mat){ return new THREE.Mesh(new THREE.PlaneGeometry(w,h), mat); };
+/* 垂掛的布：folds 道直褶，褶子上淺下深。位置與寬高跟 SCN.plane 完全一樣，只多了前後起伏。 */
+SCN.drape = function (w, h, mat, folds, amp){
+  var g = new THREE.PlaneGeometry(w, h, folds*8, 8), p = g.attributes.position;
+  for (var i=0;i<p.count;i++){
+    var u = p.getX(i)/w + 0.5, v = 0.5 - p.getY(i)/h, a = u*folds*Math.PI*2;   // v：頂 0、底 1
+    p.setZ(i, amp*(0.45 + 0.55*v)*(Math.sin(a + 0.5*Math.sin(u*9)) + 0.22*Math.sin(a*2.3 + 1 + v*0.6)));
+  }
+  g.computeVertexNormals();
+  return new THREE.Mesh(g, mat);
+};
 SCN.disc = function (r,mat,seg){ return new THREE.Mesh(new THREE.CircleGeometry(r, seg||96), mat); };
 
 /* 遠處地形：從 r0 開始慢慢起伏，r0 以內完全平坦。
@@ -1535,7 +1555,7 @@ SCN.buildCourt = function (root){
 
   function wall(x1,z1,x2,z2){
     var dx=x2-x1, dz=z2-z1, len=Math.hypot(dx,dz);
-    var p = SCN.plane(len,H,hangMat);
+    var p = SCN.drape(len,H,hangMat,Math.round(len/1.25),0.06);
     p.position.set((x1+x2)/2, H/2, (z1+z2)/2);
     p.rotation.y = Math.atan2(dx,dz) + Math.PI/2;
     return p;
@@ -1552,7 +1572,9 @@ SCN.buildCourt = function (root){
   for (i=0;i<20;i++) pts.push([i*5, 25]);        // 南 20
   for (i=1;i<=20;i++) pts.push([i*5, -25]);      // 北 20
   for (i=0;i<10;i++) pts.push([0, -25+i*5]);     // 西 10
-  for (i=0;i<10;i++) pts.push([100, 25-i*5]);    // 東 10（含門的 4 根）
+  // 東面 10 根照出 27:14-16 分成三、四、三：z 25、20、15 三根，院門 10、5、0、-5 四根，-10、-15、-20 三根。
+  // 院門那四根由下面的 gate 畫，這裡只畫兩側各三根。東北角那根算在北面。
+  [25,20,15,-10,-15,-20].forEach(function(z){ pts.push([100, z]); });
   pts.forEach(function(p){
     var col = SCN.cyl(0.13,0.15,H,SCN.M.wood,12); col.position.set(p[0],H/2,p[1]); g.add(col);
     var sock = SCN.box(0.42,0.32,0.42,SCN.M.bronze,false); sock.position.set(p[0],0.16,p[1]); g.add(sock);
@@ -1575,10 +1597,10 @@ SCN.buildCourt = function (root){
   /* 院門簾：長 20 肘，4 根柱子 */
   var gate = new THREE.Group(); gate.name='gate';
   var gateMat = SCN.mat(0xffffff, {shininess:6, side:THREE.DoubleSide, map:SCN.stripeTexture(6,1)});
-  var scr = SCN.plane(20,H,gateMat);
+  var scr = SCN.drape(20,H,gateMat,22,0.11);
   scr.position.set(100,H/2,0); scr.rotation.y = -Math.PI/2;
   gate.add(scr);
-  [-10,-3.333,3.333,10].forEach(function(z){
+  [10,5,0,-5].forEach(function(z){
     var col = SCN.cyl(0.14,0.16,H,SCN.M.wood,12); col.position.set(100,H/2,z); gate.add(col);
     var sock = SCN.box(0.44,0.34,0.44,SCN.M.bronze,false); sock.position.set(100,0.17,z); gate.add(sock);
     var cap = SCN.cyl(0.17,0.17,0.2,SCN.M.silver,12); cap.position.set(100,H+0.1,z); gate.add(cap);
@@ -1712,6 +1734,8 @@ SCN.buildCovers = function (root){
       s.position.set(35, y - dropSide/2, z); g.add(s);
     });
     var back = SCN.plane(halfW*2, dropBack, mat);
+    // 西面只有 10 肘寬，貼圖重複數照長邊的比例縮小，圖案才不會被壓扁
+    var uv = back.geometry.attributes.uv; for (var i=0;i<uv.count;i++) uv.setX(i, uv.getX(i)*Math.round(halfW*2/len*7)/7);
     back.position.set(20 - offset, y - dropBack/2, 0); back.rotation.y = Math.PI/2; g.add(back);
     return g;
   }
@@ -1743,7 +1767,9 @@ SCN.buildScreens = function (root){
   // 至聖所的幔子：x = 30，四根包金柱、四個銀座
   var veil = new THREE.Group();
   var vMat = SCN.mat(0xffffff,{shininess:6, side:THREE.DoubleSide, map:SCN.cherubTexture('#dcd3c0',2,2)});
-  var vp = SCN.plane(9.5, H-0.5, vMat);
+  // 柱距 2.8 肘：圖案間距也取 2.8，每個基路伯落在兩柱正中，不被柱子擋住
+  vMat.map.repeat.x = 9.5/5.6; vMat.map.offset.x = 0.25 - 0.5*9.5/5.6;
+  var vp = SCN.drape(9.5, H-0.5, vMat, 11, 0.12);
   vp.position.set(30, (H-0.5)/2 + 0.5, 0); vp.rotation.y = -Math.PI/2; veil.add(vp);
   [-4.2,-1.4,1.4,4.2].forEach(function(z){
     var c = SCN.cyl(0.18,0.18,H-0.5,SCN.M.gold,14); c.position.set(30,(H-0.5)/2+0.5,z); veil.add(c);
@@ -1755,7 +1781,7 @@ SCN.buildScreens = function (root){
   // 帳幕門簾：x = 50，五根包金柱、五個銅座（注意柱座降一級）
   var door = new THREE.Group();
   var dMat = SCN.mat(0xffffff,{shininess:6, side:THREE.DoubleSide, map:SCN.stripeTexture(4,1)});
-  var dp = SCN.plane(9.5, H-0.5, dMat);
+  var dp = SCN.drape(9.5, H-0.5, dMat, 13, 0.11);
   dp.position.set(50,(H-0.5)/2+0.5,0); dp.rotation.y = -Math.PI/2; door.add(dp);
   [-4.4,-2.2,0,2.2,4.4].forEach(function(z){
     var c = SCN.cyl(0.18,0.18,H-0.5,SCN.M.gold,14); c.position.set(50,(H-0.5)/2+0.5,z); door.add(c);
@@ -1880,20 +1906,24 @@ SCN.buildFurniture = function (root){
   var baseH = 0.22;
   mn.add(SCN.at(SCN.cyl(0.42,0.5,baseH,gm,20), 0,baseH/2,0));
   mn.add(SCN.at(SCN.cyl(0.1,0.1,2.30,gm,14), 0,baseH+1.15,0));
-  function cupKnobFlower(x,y,z,s,rot){
+  /* 花杯、花萼、花瓣一組。s 管粗細，v 管高度；主幹比枝子粗，兩個要分開調，花杯才不會埋進主幹裡。 */
+  function cupKnobFlower(x,y,z,s,v){
     var g2 = new THREE.Group();
-    g2.add(SCN.at(new THREE.Mesh(new THREE.SphereGeometry(0.10*s,12,10), gm), 0,0,0));           // 球
-    g2.add(SCN.at(SCN.cyl(0.115*s,0.055*s,0.15*s,gm,12), 0,0.14*s,0));                            // 杯（杏花形）
-    g2.add(SCN.at(SCN.cyl(0.02*s,0.09*s,0.07*s,gm,10), 0,-0.13*s,0));                             // 花
-    g2.position.set(x,y,z); if(rot) g2.rotation.z = rot;
+    g2.add(SCN.at(new THREE.Mesh(new THREE.SphereGeometry(0.10,16,10), gm), 0,0,0));              // 球
+    g2.add(SCN.at(SCN.cyl(0.115,0.055,0.15,gm,16), 0,0.14,0));                                    // 杯（杏花形）
+    g2.add(SCN.at(SCN.cyl(0.02,0.09,0.07,gm,12), 0,-0.13,0));                                     // 花
+    g2.scale.set(s, v, s); g2.position.set(x,y,z);
     return g2;
   }
-  // 中幹四個杯
-  [0.50,1.00,1.55,2.08].forEach(function(y){ mn.add(cupKnobFlower(0,baseH+y,0,0.95)); });
+  // 中幹四個杯（出 25:34）。在主幹上的高低經文沒給，排在枝子接點以外的地方，才不會和花萼疊在一起。
+  [0.11,1.42,1.72,2.02].forEach(function(y){ mn.add(cupKnobFlower(0,baseH+y,0,1.55,0.6)); });
   // 六個枝子，這旁三個那旁三個。弧心在 (0, y0+r)，四分之一圓從中幹接出去。
   var arms = [[1.07,0.55],[0.72,0.90],[0.37,1.25]];   // [起點高度 y0, 弧半徑 r]，y0+r 一律 1.62
   arms.forEach(function(a){
     var y0 = a[0], r = a[1], tipY = y0 + r;
+    // 每對枝子下面一個花萼（出 25:35）
+    var calyx = new THREE.Mesh(new THREE.SphereGeometry(0.16,18,12), gm);
+    calyx.scale.y = 0.30; calyx.position.set(0, baseH + y0 - 0.085, 0); mn.add(calyx);
     [1,-1].forEach(function(s){
       var holder = new THREE.Group();
       var tor = new THREE.Mesh(new THREE.TorusGeometry(r, 0.062, 8, 30, Math.PI/2), gm);
@@ -1907,7 +1937,7 @@ SCN.buildFurniture = function (root){
       stem.position.set(tipX, baseH + tipY + stemLen/2, 0);
       mn.add(stem);
       for (var j = 0; j < 3; j++){                  // 每枝三個杯，有球有花
-        mn.add(cupKnobFlower(tipX, baseH + tipY + 0.16 + j*0.30, 0, 0.8));
+        mn.add(cupKnobFlower(tipX, baseH + tipY + 0.10 + j*0.20, 0, 1.0, 0.5));   // 三個都收在燈盞下面，不蓋住火焰
       }
     });
   });
@@ -1951,12 +1981,17 @@ SCN.buildFurniture = function (root){
   // 圍腰板（壇的半腰）
   al.add(SCN.at(SCN.box(5.5,0.16,5.5,bm), 0,1.5,0));
   // 銅網：從下達到壇的半腰
-  var netMat = new THREE.MeshBasicMaterial({color:0x8d5a2c, wireframe:true, transparent:true, opacity:0.85});
-  var net = new THREE.Mesh(new THREE.BoxGeometry(5.32,1.42,5.32,10,3,10), netMat);
-  net.position.y = 0.71; al.add(net);
-  [-2.62,2.62].forEach(function(z){
-    var r = SCN.ring(0.16,0.05,bm); r.position.set(0,1.42,z); r.rotation.y=Math.PI/2; al.add(r);
-    var p = SCN.cyl(0.09,0.09,7.4,bm,12); p.rotation.z=Math.PI/2; p.position.set(0,1.42,z); al.add(p);
+  var netMat = SCN.mat(SCN.COLORS.bronze, {shininess:80, specular:0x6b4520, side:THREE.DoubleSide, map:SCN.netTexture(6,1.6)});
+  netMat.alphaTest = 0.4;
+  [[0,2.66,0],[0,-2.66,0],[2.66,0,1],[-2.66,0,1]].forEach(function(q){
+    var n = SCN.plane(5.32,1.42,netMat); n.position.set(q[0],0.71,q[1]); if (q[2]) n.rotation.y = Math.PI/2; al.add(n);
+  });
+  // 網的四角各一個銅環（出 27:4），杠穿過同一側的兩個環（出 27:7）。環掛在網外側、圍腰板下面。
+  [-2.80,2.80].forEach(function(z){
+    [-2.45,2.45].forEach(function(x){
+      var r = SCN.ring(0.16,0.05,bm); r.position.set(x,1.20,z); r.rotation.y=Math.PI/2; al.add(r);
+    });
+    var p = SCN.cyl(0.09,0.09,7.4,bm,12); p.rotation.z=Math.PI/2; p.position.set(0,1.20,z); al.add(p);
   });
   // 器具：盆、鏟子、盤子、肉鍤子、火鼎
   var util = new THREE.Group();
@@ -2113,7 +2148,9 @@ SCN.buildPeople = function (root){
   /* 五、大祭司。站在至聖所裡，一年一次。 */
   var hp = new THREE.Group();
   var linenMat = SCN.mat(0xe4dcc8, {shininess:4});
-  var ephodMat = SCN.mat(0xb99a4e, {shininess:70});
+  // 以弗得、胸牌、帶子同一種織料（出 28:6、8、15）；紋樣大小依各件面積調
+  function ephodM(rx, ry){ return SCN.mat(0xffffff, {shininess:45, map:SCN.ephodTexture(rx, ry)}); }
+  var ephodMat = ephodM(6,1.6), strapMat = ephodM(0.6,1.4), bpMat = ephodM(1.2,1.2);
   hp.add(SCN.at(SCN.cyl(0.33,0.41,Hh*0.60,linenMat,18),        0, Hh*0.30, 0));   // 內袍
   hp.add(SCN.at(SCN.cyl(0.35,0.40,Hh*0.52,SCN.M.robeBlue,18),  0, Hh*0.50, 0));   // 外袍，全藍
   hp.add(SCN.at(SCN.cyl(0.12,0.14,Hh*0.07,SCN.M.skin,12),      0, Hh*0.815,0));   // 頸
@@ -2124,9 +2161,9 @@ SCN.buildPeople = function (root){
     arm.position.set(s2*0.40, Hh*0.585, 0); arm.rotation.z = s2*0.10; hp.add(arm);
   });
   hp.add(SCN.at(SCN.cyl(0.375,0.355,Hh*0.26,ephodMat,18), 0, Hh*0.63, 0));        // 以弗得
-  hp.add(SCN.at(SCN.cyl(0.385,0.385,0.16,SCN.mat(0x8f3f6a,{shininess:30}),18), 0, Hh*0.515, 0)); // 巧工織的帶子
+  hp.add(SCN.at(SCN.cyl(0.385,0.385,0.16,ephodM(7,0.5),18), 0, Hh*0.515, 0)); // 巧工織的帶子
   [-1,1].forEach(function(s2){                                                     // 兩條肩帶與紅瑪瑙肩石
-    var strap = SCN.box(0.17,0.42,0.11,ephodMat,false);
+    var strap = SCN.box(0.17,0.42,0.11,strapMat,false);
     strap.position.set(s2*0.26, Hh*0.775, -0.02); strap.rotation.z = s2*0.13; hp.add(strap);
     var onyx = SCN.box(0.17,0.21,0.075,SCN.mat(0x9a6b74,{shininess:120}),false);
     onyx.position.set(s2*0.285, Hh*0.79, -0.05); hp.add(onyx);
@@ -2134,7 +2171,7 @@ SCN.buildPeople = function (root){
   // 決斷的胸牌：一虎口見方（約 22 公分＝半肘），四行十二塊
   var bp = new THREE.Group();
   var bpSize = 0.5;
-  bp.add(SCN.at(SCN.box(bpSize,bpSize,0.06,ephodMat,false),0,0,0));
+  bp.add(SCN.at(SCN.box(bpSize,bpSize,0.06,bpMat,false),0,0,0));
   var stoneCols = [
     ['#b3312e','#c25a2a','#a8443c'],
     ['#2f8f5b','#2a55a3','#dfe6ee'],
@@ -2142,15 +2179,26 @@ SCN.buildPeople = function (root){
     ['#3fa3a8','#a45a4a','#3f7a4a']
   ];
   for (var r2=0;r2<4;r2++) for (var c3=0;c3<3;c3++){
-    var st = SCN.box(0.105,0.105,0.055, SCN.mat(parseInt(stoneCols[r2][c3].slice(1),16),{shininess:150}), false);
-    st.position.set(-0.125 + c3*0.125, 0.17 - r2*0.115, 0.055); bp.add(st);
+    // 寶石鑲在金槽中（出 28:20）
+    var cx3 = -0.14 + c3*0.14, cy3 = 0.174 - r2*0.116;
+    bp.add(SCN.at(SCN.box(0.118,0.102,0.04, SCN.M.pureGold, false), cx3, cy3, 0.045));
+    var st = SCN.box(0.09,0.076,0.05, SCN.mat(parseInt(stoneCols[r2][c3].slice(1),16),{shininess:150}), false);
+    st.position.set(cx3, cy3, 0.056); bp.add(st);
   }
   bp.position.set(0, Hh*0.655, 0.385); hp.add(bp);
   SCN.G.__breastpiece = bp;
-  // 袍邊：一個鈴鐺一個石榴，環繞袍邊
+  // 兩條擰成的金鍊子，從肩帶連到胸牌上緣兩頭（出 28:22-25）
+  [-1,1].forEach(function(s3){
+    var p0 = new THREE.Vector3(s3*0.27, Hh*0.752, 0.05), p1 = new THREE.Vector3(s3*0.215, Hh*0.655+0.235, 0.41), n = 9;
+    for (var i=0;i<=n;i++){
+      var lk = SCN.ring(0.021,0.007,SCN.M.pureGold); lk.position.lerpVectors(p0,p1,i/n); lk.rotation.y = (i%2)*Math.PI/2; hp.add(lk);
+    }
+  });
+  // 袍邊：一個鈴鐺一個石榴，環繞袍邊。石榴用藍、紫、朱紅三色線做（出 28:33），三色輪流；個數經文沒給
+  var pomM = [0x2f5fa8,0x6f3f92,0xa8332f].map(function(h){ return SCN.mat(h,{shininess:20}); });
   for (var k=0;k<18;k++){
     var a = k/18*Math.PI*2;
-    var pom = new THREE.Mesh(new THREE.SphereGeometry(0.066,10,8), SCN.mat(0x9c2b33,{shininess:20}));
+    var pom = new THREE.Mesh(new THREE.SphereGeometry(0.066,12,9), pomM[k%3]);
     pom.position.set(Math.cos(a)*0.40, Hh*0.253, Math.sin(a)*0.40); hp.add(pom);
     var bell = new THREE.Mesh(new THREE.SphereGeometry(0.054,10,8), SCN.M.pureGold);
     var a2 = (k+0.5)/18*Math.PI*2;
@@ -2162,6 +2210,14 @@ SCN.buildPeople = function (root){
   var plate = SCN.box(0.36,0.13,0.055,SCN.M.pureGold,false);
   plate.position.set(0, Hh*0.950, 0.295); hp.add(plate);
   SCN.G.__plate = plate;
+  // 牌上刻「歸耶和華為聖」（出 28:36），用藍細帶子繫在冠冕前面（出 28:37）
+  var pc = document.createElement('canvas'); pc.width = 512; pc.height = 184;
+  var pg = pc.getContext('2d'); pg.fillStyle = '#e3b94e'; pg.fillRect(0,0,512,184);
+  pg.fillStyle = '#5a3a12'; pg.font = '700 78px "Noto Serif TC","Songti TC","PMingLiU",serif'; pg.textAlign = 'center'; pg.textBaseline = 'middle'; pg.fillText('歸耶和華為聖',256,96);
+  var pt = SCN.plane(0.35,0.126,SCN.mat(0xffffff,{shininess:90, map:new THREE.CanvasTexture(pc)}));
+  pt.position.set(0, Hh*0.950, 0.324); hp.add(pt);
+  var cord = new THREE.Mesh(new THREE.TorusGeometry(0.303,0.017,8,40), SCN.M.robeBlue);
+  cord.rotation.x = Math.PI/2; cord.position.y = Hh*0.950; hp.add(cord);
 
   var HPX = 28, HPZ = 0.7;
   hp.position.set(HPX, 0, HPZ);
@@ -3030,7 +3086,9 @@ function select(id, fly){
     var o = {at:f.at, dist:f.dist};
     if (id === 'gate'){ o.th = Math.PI/2 - 0.08; o.ph = 1.42; }
     else if (id === 'court' || id === 'totals'){ o.th = 0.95; o.ph = 0.80; }
-    else if (id === 'breastpiece' || id === 'plate'){ o.th = 0.86; o.ph = 1.46; }
+    // 大祭司面朝約櫃，鏡頭要繞到他正面。方位角跟著他的朝向算，偏一點角度避開約櫃
+    else if (id === 'breastpiece'){ o.th = SCN.G.__priest.rotation.y + 0.45; o.ph = 1.40; if (window.innerWidth < 760) o.dist *= 1.9; }   // 手機說明卡佔下半部，拉遠才看得到四排寶石
+    else if (id === 'ephod' || id === 'robe'){ o.th = SCN.G.__priest.rotation.y + 0.75; o.ph = 1.32; }
     else if (TAGOF[id]){ o.th = 0.86; o.ph = 1.32; }
     else if (SPACES[id]){ o.th = 0.72; o.ph = 0.92; }
     else { o.th = 0.86; o.ph = 1.04; }
